@@ -19,6 +19,15 @@ Built as a production-style monorepo: NestJS API, Next.js app, PostgreSQL via Pr
 
 Demo logins after seeding: `owner@acme.test`, `admin@acme.test`, `manager@acme.test` and `member@acme.test`, all with the password `spendwise-demo-2026`.
 
+## Landing page
+
+`/` is a public, server-rendered landing page; the app itself starts at `/app` (signed-in users) and `/<org-slug>`.
+
+- **3D hero without a 3D library.** Receipts are real DOM in CSS 3D space, so their text stays crisp and readable by screen readers. A ~3 KB lazy-loaded script tilts the scene with the pointer (drag on touch) and lights each receipt with a Lambert term computed from its orientation. The loop pauses off-screen, in background tabs, on 2-core devices and under `prefers-reduced-motion`.
+- **One orchestrated moment:** the violet *Approved* stamp lands once on load. The *How it works* section is a scroll story: one pinned receipt moves Draft → Submitted → Approved → Reimbursed as the steps scroll past.
+- **Truthful content.** The role lists are generated from the same permission matrix the API enforces. No testimonials, logos or invented numbers.
+- **SEO:** one H1, ordered H2/H3s, canonical URL, Open Graph and Twitter cards (`/og.png`), `robots.txt`, `sitemap.xml`, and JSON-LD (`SoftwareApplication`, `FAQPage`). Set `NEXT_PUBLIC_SITE_URL` in production.
+
 ## Tech stack
 
 | Layer | Choice |
