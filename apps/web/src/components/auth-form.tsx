@@ -26,11 +26,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-ledger px-4 py-10">
+      <Link href="/" className="text-lg font-bold tracking-tight text-paper">Spendwise</Link>
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-5 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div>
-          <p className="text-sm font-semibold text-brand-600">Spendwise</p>
-          <h1 className="mt-1 text-xl font-semibold">{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
+          <h1 className="text-xl font-semibold">{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
         </div>
         <ErrorBanner message={submit.error && !submit.error.body.fields ? submit.error.message : undefined} />
         {mode === 'register' && (
