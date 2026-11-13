@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: spendwise
+          POSTGRES_PASSWORD: spendwise
+          POSTGRES_DB: spendwise_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U spendwise" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://spendwise:spendwise@localhost:5432/spendwise_test?schema=public
+      JWT_ACCESS_SECRET: ci-only-secret-0123456789abcdefghijklmnop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build shared domain package
+        run: npm run build -w @spendwise/domain
+      - name: Domain unit tests
+        run: npm test -w @spendwise/domain
+      - name: Prepare database
+        working-directory: apps/api
+        run: npx prisma generate && npx prisma db push --skip-generate
+      - name: Lint and typecheck API
+        run: npm run lint -w @spendwise/api && npm run typecheck -w @spendwise/api
+      - name: API e2e tests
+        run: npm test -w @spendwise/api
+      - name: Typecheck and build web
+        run: npm run typecheck -w @spendwise/web && npm run build -w @spendwise/web
