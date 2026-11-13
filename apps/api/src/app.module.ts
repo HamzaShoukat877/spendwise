@@ -1,0 +1,48 @@
+import { Controller, Get, Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { PrismaModule, PrismaService } from './prisma/prisma.service';
+import { AuditController, AuditService } from './audit/audit.service';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { OrgsController } from './orgs/orgs.controller';
+import { OrgsService } from './orgs/orgs.service';
+import { CategoriesController, CategoriesService } from './categories/categories.controller';
+import { ExpensesController } from './expenses/expenses.controller';
+import { ExpensesService } from './expenses/expenses.service';
+import { ReportsController, ReportsService } from './reports/reports.controller';
+import { JwtAuthGuard, OrgGuard } from './common/guards';
+import { env } from './env';
+
+@Controller('health')
+class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  @Get()
+  async check() {
+    await this.prisma.$queryRaw`SELECT 1`;
+    return { status: 'ok' };
+  }
+}
+
+@Module({
+  imports: [
+    PrismaModule,
+    JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: env().JWT_ACCESS_SECRET }) }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: env().NODE_ENV === 'test' ? 10_000 : 300 }]),
+  ],
+  controllers: [HealthController, AuthController, OrgsController, CategoriesController, ExpensesController, ReportsController, AuditController],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    AuditService,
+    AuthService,
+    OrgsService,
+    CategoriesService,
+    ExpensesService,
+    ReportsService,
+    JwtAuthGuard,
+    OrgGuard,
+  ],
+})
+export class AppModule {}
