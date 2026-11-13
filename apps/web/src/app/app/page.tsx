@@ -5,8 +5,8 @@ import { useEffect } from 'react';
 import { useApi } from '@/lib/hooks';
 import type { Me } from '@/lib/types';
 
-/** Sends people to their first organisation, onboarding, or sign-in. */
-export default function Home() {
+/** /app: sends people to their first organisation, onboarding, or sign-in. */
+export default function AppEntry() {
   const router = useRouter();
   const { data, error } = useApi<Me>('/auth/me');
 
