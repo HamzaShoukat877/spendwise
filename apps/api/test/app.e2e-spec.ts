@@ -63,6 +63,11 @@ describe('spendwise API (e2e)', () => {
   const newExpense = (a: ReturnType<typeof agent>, body: Record<string, unknown>) =>
     a.post('/api/orgs/acme/expenses').send({ spentOn: today(), merchant: 'Test merchant', ...body });
 
+  it('reports session state without a 401', async () => {
+    expect((await request(app.getHttpServer()).get('/api/auth/session').expect(200)).body).toEqual({ authenticated: false });
+    expect((await owner.get('/api/auth/session').expect(200)).body).toEqual({ authenticated: true });
+  });
+
   it('rejects unauthenticated requests', async () => {
     await request(app.getHttpServer()).get('/api/orgs/acme').expect(401);
   });
