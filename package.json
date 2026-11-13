@@ -1,0 +1,26 @@
+{
+  "name": "spendwise",
+  "private": true,
+  "description": "Multi-tenant team spend management: organisations, role-based approvals, policy limits and an audit trail.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "npm run build -w @spendwise/domain && npm run build -w @spendwise/api && npm run build -w @spendwise/web",
+    "dev": "npm run build -w @spendwise/domain && concurrently -n api,web -c blue,green \"npm run dev -w @spendwise/api\" \"npm run dev -w @spendwise/web\"",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "npm run prisma:migrate -w @spendwise/api",
+    "db:seed": "npm run prisma:seed -w @spendwise/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
