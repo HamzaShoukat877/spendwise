@@ -1,17 +1,24 @@
 @import 'tailwindcss';
 
+/*
+ * Design tokens for the signed-in app, shared with the landing page's palette:
+ * ledger green, cool paper, ink, and stamp violet as the action colour.
+ */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-600: #1f5fd1;
-  --color-brand-700: #1a4fae;
-  --color-ink: #0f172a;
+  --font-sans: var(--font-schibsted), 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-receipt), ui-monospace, monospace;
+  --color-brand-50: #f0edfc;
+  --color-brand-100: #e2dcfa;
+  --color-brand-600: #5a3fd6;
+  --color-brand-700: #4630b5;
+  --color-ink: #142019;
+  --color-ledger: #0f3b31;
+  --color-paper: #eef1ec;
 }
 
 html {
   color: var(--color-ink);
-  background: #f8fafc;
+  background: var(--color-paper);
 }
 
 :focus-visible {
