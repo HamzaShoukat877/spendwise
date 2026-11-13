@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+enum ExpenseStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  REIMBURSED
+}
+
+model User {
+  id           String         @id @default(uuid()) @db.Uuid
+  email        String         @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  memberships  Membership[]
+  tokens       RefreshToken[]
+  expenses     Expense[]      @relation("submitter")
+  decisions    Expense[]      @relation("decider")
+}
+
+/// Refresh tokens rotate on every use. A reused (already rotated) token revokes its whole family.
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  familyId   String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+}
+
+model Organization {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String       @unique
+  currency    String       @default("USD") @db.Char(3)
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  invitations Invitation[]
+  categories  Category[]
+  expenses    Expense[]
+  auditLogs   AuditLog[]
+}
+
+model Membership {
+  id        String       @id @default(uuid()) @db.Uuid
+  orgId     String       @db.Uuid
+  userId    String       @db.Uuid
+  role      Role         @default(MEMBER)
+  createdAt DateTime     @default(now())
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id          String       @id @default(uuid()) @db.Uuid
+  orgId       String       @db.Uuid
+  email       String
+  role        Role         @default(MEMBER)
+  tokenHash   String       @unique
+  invitedById String       @db.Uuid
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, email])
+}
+
+model Category {
+  id              String       @id @default(uuid()) @db.Uuid
+  orgId           String       @db.Uuid
+  name            String
+  /// Largest amount a MANAGER may approve, in minor units. NULL = no cap.
+  maxAmountMinor  Int?
+  requiresReceipt Boolean      @default(false)
+  archivedAt      DateTime?
+  createdAt       DateTime     @default(now())
+  org             Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  expenses        Expense[]
+
+  @@unique([orgId, name])
+}
+
+model Expense {
+  id                    String        @id @default(uuid()) @db.Uuid
+  orgId                 String        @db.Uuid
+  submitterId           String        @db.Uuid
+  categoryId            String        @db.Uuid
+  amountMinor           Int
+  currency              String        @db.Char(3)
+  merchant              String
+  description           String        @default("")
+  spentOn               DateTime      @db.Date
+  receiptUrl            String?
+  status                ExpenseStatus @default(DRAFT)
+  needsElevatedApproval Boolean       @default(false)
+  submittedAt           DateTime?
+  decidedAt             DateTime?
+  decidedById           String?       @db.Uuid
+  rejectionReason       String?
+  reimbursedAt          DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  org                   Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  submitter             User          @relation("submitter", fields: [submitterId], references: [id])
+  decidedBy             User?         @relation("decider", fields: [decidedById], references: [id])
+  category              Category      @relation(fields: [categoryId], references: [id])
+
+  @@index([orgId, status])
+  @@index([orgId, submitterId])
+  @@index([orgId, spentOn])
+}
+
+/// Append-only. Written in the same transaction as the change it records.
+model AuditLog {
+  id         String       @id @default(uuid()) @db.Uuid
+  orgId      String       @db.Uuid
+  actorId    String?      @db.Uuid
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json         @default("{}")
+  createdAt  DateTime     @default(now())
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([orgId, entityType, entityId])
+}
