@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   availableActions,
+  createOrgSchema,
   can,
   canAssignRole,
   createExpenseSchema,
@@ -175,6 +176,11 @@ describe('schemas', () => {
     });
     assert.equal(ok.success, true);
     assert.equal(createExpenseSchema.safeParse({ amount: '12.345' }).success, false);
+  });
+
+  it('reserves slugs that collide with web routes', () => {
+    assert.equal(createOrgSchema.safeParse({ name: 'App', slug: 'app' }).success, false);
+    assert.equal(createOrgSchema.safeParse({ name: 'Acme', slug: 'acme' }).success, true);
   });
 
   it('only accepts http(s) receipt links', () => {

@@ -13,13 +13,17 @@ const password = z
 export const registerSchema = z.object({ name: z.string().trim().min(2).max(80), email, password });
 export const loginSchema = z.object({ email, password: z.string().min(1).max(128) });
 
+/** Top-level web routes. An organisation with one of these slugs would be unreachable at /<slug>. */
+export const RESERVED_SLUGS = ['api', 'app', 'login', 'register', 'onboarding', 'invite', 'sitemap', 'robots', 'og'] as const;
+
 export const createOrgSchema = z.object({
   name: z.string().trim().min(2).max(80),
   slug: z
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, 'Use 3–40 lowercase letters, numbers or dashes'),
+    .regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, 'Use 3–40 lowercase letters, numbers or dashes')
+    .refine((v) => !(RESERVED_SLUGS as readonly string[]).includes(v), 'That address is reserved, pick another'),
   currency: z.string().length(3).toUpperCase().default('USD'),
 });
 
