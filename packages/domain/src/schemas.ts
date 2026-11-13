@@ -37,6 +37,13 @@ export const categorySchema = z.object({
   requiresReceipt: z.boolean().default(false),
 });
 
+/** http(s) only: z.string().url() alone accepts javascript: URLs, which would be an XSS vector in links. */
+const httpUrl = z
+  .string()
+  .url()
+  .max(2048)
+  .refine((u) => /^https?:\/\//i.test(u), 'Use an http or https link');
+
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
 export const createExpenseSchema = z.object({
@@ -45,7 +52,7 @@ export const createExpenseSchema = z.object({
   spentOn: isoDate,
   merchant: z.string().trim().min(1).max(120),
   description: z.string().trim().max(500).default(''),
-  receiptUrl: z.string().url().max(2048).nullable().default(null),
+  receiptUrl: httpUrl.nullable().default(null),
 });
 export const updateExpenseSchema = createExpenseSchema.partial();
 

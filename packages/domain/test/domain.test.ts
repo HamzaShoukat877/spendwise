@@ -176,4 +176,10 @@ describe('schemas', () => {
     assert.equal(ok.success, true);
     assert.equal(createExpenseSchema.safeParse({ amount: '12.345' }).success, false);
   });
+
+  it('only accepts http(s) receipt links', () => {
+    const base = { categoryId: '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90', amount: '5', spentOn: '2026-11-01', merchant: 'x' };
+    assert.equal(createExpenseSchema.safeParse({ ...base, receiptUrl: 'javascript:alert(1)' }).success, false);
+    assert.equal(createExpenseSchema.safeParse({ ...base, receiptUrl: 'https://files.example.com/r.pdf' }).success, true);
+  });
 });
