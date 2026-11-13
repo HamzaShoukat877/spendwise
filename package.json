@@ -17,8 +17,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:up": "docker compose up -d postgres",
-    "db:migrate": "npm run prisma:migrate -w @spendwise/api",
-    "db:seed": "npm run prisma:seed -w @spendwise/api"
+    "db:migrate": "npm run prisma:migrate -w @spendwise/api --",
+    "db:seed": "npm run prisma:seed -w @spendwise/api",
+    "prepare": "npm run build -w @spendwise/domain"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
