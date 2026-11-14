@@ -1,8 +1,8 @@
 {
- "page": "index.html",
+ "page": "index-b.html",
  "dir": "/home/claude/spendwise/apps/web/public",
  "kind": "software",
- "start": "2026-11-14T06:56:31.490Z",
+ "start": "2026-11-14T10:47:36.962Z",
  "by": "start.mjs",
  "url": null,
  "category": "expense approval software",
