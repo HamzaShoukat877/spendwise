@@ -21,11 +21,12 @@ Demo logins after seeding: `owner@acme.test`, `admin@acme.test`, `manager@acme.t
 
 ## Landing page
 
-`/` is a static landing page, `apps/web/public/index.html`, served by a `beforeFiles` rewrite in `next.config.mjs`. A second, light variant lives beside it at `/index-b.html` (`public/index-b.html`, same kit assets); to make it the home page, point the rewrite's destination at `/index-b.html`. The app itself starts at `/app` (signed-in users) and `/<org-slug>`.
+`/` is a static landing page, `apps/web/public/index.html`, served by a `beforeFiles` rewrite in `next.config.mjs`. The app itself starts at `/app` (signed-in users) and `/<org-slug>`.
 
 - **Built with the [taste-skill](https://github.com/leonxlnx/taste-skill) design kit** (MIT, licence in `public/assets/LICENSE-taste-skill.txt`). The kit's CSS and scripts live unmodified in `public/assets`; the page uses its system classes and UI fragments, rewritten with Spendwise's own screens.
-- **Two scroll-scrubbed moments, no animation library.** The statement *Nobody approves their own.* assembles letter by letter as it rises, and the roles section opens through a widening disc. Both follow the scrollbar both ways, and both sit still on phones and under `prefers-reduced-motion`.
-- **Truthful content.** Every rule on the page (category limits, the 90-day window, no self-approval, the four roles) is a rule in `@spendwise/domain`. The terminal in the questions section shows that package's real test run. No testimonials, logos or invented numbers.
+- **Two scroll moments, no animation library.** The rules statement turns from grey to ink word by word as it crosses the screen, and the workflow section pins while its three steps open one by one and the screen beside them changes. Both follow the scrollbar both ways. The pin runs on screens at least 1024 px wide and 640 px tall; elsewhere, and under `prefers-reduced-motion`, the steps stand as plain rows.
+- **Short laptop screens.** From 1280 px every section grows past one screen rather than lay its rows over the next one, so a 1080p laptop at 125 or 150% scaling shows nothing overlapping.
+- **Truthful content.** Every rule on the page (category limits, the 90-day window, no self-approval, the four roles) is a rule in `@spendwise/domain`. The roles table is the permission matrix the API enforces, and the terminal in the questions section shows the rules package's real test run. No testimonials, logos or invented numbers.
 - **SEO:** one H1, ordered headings, Open Graph and Twitter cards (`share.jpg`), `robots.txt`, `sitemap.xml`, and JSON-LD (`SoftwareApplication`, `FAQPage`). Set `NEXT_PUBLIC_SITE_URL` in production and add the canonical link in `index.html` once the domain is known.
 
 ## Tech stack
