@@ -21,12 +21,12 @@ Demo logins after seeding: `owner@acme.test`, `admin@acme.test`, `manager@acme.t
 
 ## Landing page
 
-`/` is a public, server-rendered landing page; the app itself starts at `/app` (signed-in users) and `/<org-slug>`.
+`/` is a static landing page, `apps/web/public/index.html`, served by a `beforeFiles` rewrite in `next.config.mjs`. The app itself starts at `/app` (signed-in users) and `/<org-slug>`.
 
-- **3D hero without a 3D library.** Receipts are real DOM in CSS 3D space, so their text stays crisp and readable by screen readers. A ~3 KB lazy-loaded script tilts the scene with the pointer (drag on touch) and lights each receipt with a Lambert term computed from its orientation. The loop pauses off-screen, in background tabs, on 2-core devices and under `prefers-reduced-motion`.
-- **One orchestrated moment:** the violet *Approved* stamp lands once on load. The *How it works* section is a scroll story: one pinned receipt moves Draft → Submitted → Approved → Reimbursed as the steps scroll past.
-- **Truthful content.** The role lists are generated from the same permission matrix the API enforces. No testimonials, logos or invented numbers.
-- **SEO:** one H1, ordered H2/H3s, canonical URL, Open Graph and Twitter cards (`/og.png`), `robots.txt`, `sitemap.xml`, and JSON-LD (`SoftwareApplication`, `FAQPage`). Set `NEXT_PUBLIC_SITE_URL` in production.
+- **Built with the [taste-skill](https://github.com/leonxlnx/taste-skill) design kit** (MIT, licence in `public/assets/LICENSE-taste-skill.txt`). The kit's CSS and scripts live unmodified in `public/assets`; the page uses its system classes and UI fragments, rewritten with Spendwise's own screens.
+- **Two scroll-scrubbed moments, no animation library.** The statement *Nobody approves their own.* assembles letter by letter as it rises, and the roles section opens through a widening disc. Both follow the scrollbar both ways, and both sit still on phones and under `prefers-reduced-motion`.
+- **Truthful content.** Every rule on the page (category limits, the 90-day window, no self-approval, the four roles) is a rule in `@spendwise/domain`. The terminal in the questions section shows that package's real test run. No testimonials, logos or invented numbers.
+- **SEO:** one H1, ordered headings, Open Graph and Twitter cards (`share.jpg`), `robots.txt`, `sitemap.xml`, and JSON-LD (`SoftwareApplication`, `FAQPage`). Set `NEXT_PUBLIC_SITE_URL` in production and add the canonical link in `index.html` once the domain is known.
 
 ## Tech stack
 

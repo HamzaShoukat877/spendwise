@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Schibsted_Grotesk } from 'next/font/google';
-import { SITE } from '@/components/landing/content';
+import { SITE } from '@/lib/site';
 import './globals.css';
 
 // Self-hosted at build time by next/font: no request to Google from the browser, no layout shift.

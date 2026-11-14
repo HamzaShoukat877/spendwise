@@ -1,0 +1,2 @@
+[{ "check": "assets", "target": "(the page)", "reason": "Google Fonts is blocked by this sandbox's network allowlist (ERR_BLOCKED_BY_ORB); the same stylesheet link start.mjs printed loads in a normal browser" },
+ { "check": "text-contrast", "target": "div.wrap > div.hero-text > div.hero__c > p.hero__lead", "reason": "the centred hero's lead is the kit's own .hero__lead (layout.css sets it to --muted) in the dealt palette's muted #8891a1 at 6.12:1, above the 4.5:1 floor; changing it needs a kit edit or a re-dealt :root, both ruled out" }]

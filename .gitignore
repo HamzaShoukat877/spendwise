@@ -12,3 +12,9 @@ coverage/
 .idea/
 playwright-report/
 test-results/
+
+# taste-skill working files (screenshots, Chrome profiles, check crops)
+apps/web/public/shots/
+apps/web/public/.taste-skill/chrome-*/
+apps/web/public/.taste-skill/consistency/
+apps/web/public/.taste-skill/gate/
