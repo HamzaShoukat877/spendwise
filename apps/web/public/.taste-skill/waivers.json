@@ -1,2 +1,17 @@
-[{ "check": "assets", "target": "(the page)", "reason": "Google Fonts is blocked by this sandbox's network allowlist (ERR_BLOCKED_BY_ORB); the same stylesheet link start.mjs printed loads in a normal browser" },
- { "check": "hero-lines", "target": "section.hero h1", "reason": "the page's h1 is final at 36 characters and sets on 3 lines at 1440; the 45-character stress fill ran on the system fallback face because Google Fonts is blocked in this sandbox, so Funnel Display was never measured" }]
+[
+ {
+  "check": "assets",
+  "target": "(the page)",
+  "reason": "Google Fonts is blocked by this sandbox's network allowlist (ERR_BLOCKED_BY_ORB); the same stylesheet link start.mjs printed loads in a normal browser"
+ },
+ {
+  "check": "hero-lines",
+  "target": "section.hero h1",
+  "reason": "the page's h1 is final at 36 characters and sets on 3 lines at 1440; the 45-character stress fill ran on the system fallback face because Google Fonts is blocked in this sandbox, so Funnel Display was never measured"
+ },
+ {
+  "check": "section-gaps",
+  "target": "section#flow / section#roles",
+  "reason": "#flow is the pinned-chapters moment: its second screen is the scroll run under the sticky stage, so a full-page shot shows it empty; while scrolling the stage stays on screen to the section's foot and no gap shows"
+ }
+]
