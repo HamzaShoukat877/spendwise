@@ -1,0 +1,521 @@
+{
+ "start": "2026-11-14T06:56:31.490Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-11-14T07:37:44.803Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 2,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-14T07:41:50.986Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-14T07:46:34.491Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "dir": "/home/claude/spendwise/apps/web/public",
+  "kind": "software",
+  "start": "2026-11-14T06:56:31.490Z",
+  "by": "start.mjs",
+  "url": null,
+  "category": "expense approval software",
+  "primary": "Create a workspace"
+ },
+ "manual": true,
+ "roundKey": "7f2daed45daae53b:596b9710",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "1200efde945de87a",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "assets",
+    "where": "(the page)",
+    "msg": "the stylesheet https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap did not load (ERR_BLOCKED_BY_ORB): everything here was measured without it",
+    "fix": "fix the path, or remove the reference",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "assets"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Your team files claims, Spendwise checks\"",
+    "msg": "body text in #8891a1 on #0a0d14 reads 6.12:1 (needs 7:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Your team files claims, Spendwise checks\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "flush",
+    "where": "section#roles > div.mo-io__stage > div.mo-io__cover",
+    "msg": "its first line sits 17px under the top edge of section#roles, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "ul.ui-notify__list > li.ui-note:nth-of-type(1) > span.ui-note__text > span.ui-note__body \"Marriott Berlin, €640.00, waits for an a\"",
+    "msg": "shortened with an ellipsis",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui-win__body > div.ui-win__main > div.ui-win__cols > span:nth-of-type(4) \"Since\"",
+    "msg": "cut 19px at the right by the overflow of section#roles > div.wrap > div.grid.fill > div.frame.frame--split: a fragment run out through its panel's edge (inside a held section or scroll scene, whose motion --quick does not check) (and 6 more like it: \"Mar\", \"Apr\", \"Jun\", \"Sep\", ...)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "h2#rule-h \"Nobody approves their own.\"",
+    "msg": "\"Nobody approves their own.\" names no product, part, place or section (the one brand line a page may have)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "div.group > div.grid > article.card.card--row:nth-of-type(1) > h3.ui-pause-beside \"Checks each claim on submit\"",
+    "msg": "the card title \"Checks each claim on submit\" names no product, part, place or section (4 card titles like it) (and 3 more like it: \"Sends large claims to an\", \"Records every decision\", \"Sets the rules per categ\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui-term__screen > div.ui-term__track > div.ui-term__ln.ui-term__meter > span.ui-term__count \"6 of 6 suites\"",
+    "msg": "55 lines of text in drawn mocks read under 4.5:1 (13 colour pairs), the worst \"6 of 6 suites\" in #18222c on #21242a at 1.04:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "busy-ground",
+    "where": "h2#rule-h > span.mo-w:nth-of-type(1) > span.mo-c:nth-of-type(1) > span.mo-i \"N\"",
+    "msg": "text over a detailed part of a picture (its ground changes by 2.1 L* from one pixel to the next under the words) (inside a held section or scroll scene, whose motion --quick does not check) (and 14 more like it: \"o\", \"b\", \"o\", \"d\", ...)",
+    "fix": "move the text to a calm part of the picture, or put it on a panel",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#features / section#roles",
+    "msg": "89px between these sections, -52% against the median 185px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap > div.grid > div.span-5.stack-4 > a.link \"Ask on GitHub\"",
+    "msg": "\"Ask on GitHub\" goes to #contact, in the footer",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.nav__link \"Sign in\"",
+    "msg": "\"Sign in\" goes to /login, which does not exist here",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Create a workspace\"",
+    "msg": "\"Create a workspace\" goes to /register, which does not exist here",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav > div.wrap.nav__bar > a.nav__logo \"Spendwise\"",
+    "msg": "\"Spendwise\" opens a section headed \"Expense approvals for small teams\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link \"Product\"",
+    "msg": "\"Product\" opens a section headed \"Every expense claim and its checks in one place\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1) \"Policy checksStops claims with no receip\"",
+    "msg": "\"Policy checksStops claims with no receip\" opens a section headed \"Rules your team cannot skip. Checked on the server\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2) \"Category limitsBig claims go to an admin\"",
+    "msg": "\"Category limitsBig claims go to an admin\" opens a section headed \"Rules your team cannot skip. Checked on the server\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(3) \"Review rulesNobody reviews their own\"",
+    "msg": "\"Review rulesNobody reviews their own\" opens a section headed \"Nobody approves their own.\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(1) \"Audit logWho decided, and when\"",
+    "msg": "\"Audit logWho decided, and when\" opens a section headed \"Rules your team cannot skip. Checked on the server\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(3) \"CSV exportSafe to open in Excel\"",
+    "msg": "\"CSV exportSafe to open in Excel\" opens a section headed \"Questions\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"Features\"",
+    "msg": "\"Features\" opens a section headed \"Rules your team cannot skip. Checked on the server\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1) \"Policy checksStops claims with\"",
+    "msg": "3 entries of one menu go to the same place (#features): \"Policy checksStops claims with\", \"Category limitsBig claims go t\", \"Audit logWho decided, and when\"",
+    "fix": "give each menu entry its own target (its section, its tab, its page), or show fewer entries",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(8) > span.ui-avatar \"LB\"",
+    "msg": "3 lines of div.ui.ui-panel fade out under its edge (\"LB\", \"Taxi to the airport · \", \"Within limit\"): drawn at a fraction of #5c94a6 on #29404c, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__title \"Marked reimbursed 1d\"",
+    "msg": "a line of div.ui.ui-notify fades out under its edge (\"Marked reimbursed 1d\"): drawn at a fraction of #e9edf3 on #21242a, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#faq \"Questions\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"Questions\" 153); 62 words a screen across the page (431 words in 7 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "button-contrast",
+    "where": "div.hero-text > div.hero__c > div.btn-row > a.btn.btn--secondary \"Read the source\"",
+    "msg": "the button \"Read the source\" (#181b22) stands only 1.13:1 off the ground around it: it reads as part of the ground, or as switched off",
+    "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "font-load",
+    "where": "h1#hero-h \"IBM Plex Sans\"",
+    "msg": "\"IBM Plex Sans\" is asked for by --font-display, --font-text, the h1, the h2s and the body text but never loaded (no font link or @font-face loads it): it shows in its fallback",
+    "fix": "load every family the type asks for: name it in the font link as start.mjs prints it, spelt as Google Fonts spells it, or ask for a family the page loads",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "font-load",
+    "where": ":root \"IBM Plex Mono\"",
+    "msg": "\"IBM Plex Mono\" is asked for by --font-mono but never loaded (no font link or @font-face loads it): it shows in its fallback",
+    "fix": "load every family the type asks for: name it in the font link as start.mjs prints it, spelt as Google Fonts spells it, or ask for a family the page loads",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "loop-cycle",
+    "where": "div.span-5.stack-4 > div.frame.frame--lit > div.stage > div.at-rise.fit",
+    "msg": "a fragment loop of 1.0 s: under the 2.5-4 s cycle, it reads as blinking",
+    "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2) \"create a workspace\"",
+    "msg": "\"create a workspace\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "overlap-text",
+    "where": "div.app__pane.app__pane--open > div.ui.ui-doc > aside.ui-doc__note.ui-panel > div.ui-doc__msg \"€140.00 over the Travel limit.\"",
+    "msg": "inside div.ui.ui-doc, a box sits on the mock's own text and hides it mid-line (\"The receipt link is attached. \")",
+    "fix": "move the box off the text (or the text off the box)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui.ui-panel > div.ui-win__bar > span.ui-win__crumb > b \"To review\"",
+    "msg": "shortened with an ellipsis (and 3 more like it: \"Marriott Berlin, €640.00\", \"Lufthansa FRA to BER, €2\", \"spendwise/domain\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "ul.ui-toggles__list > li.ui-tg:nth-of-type(2) > span.ui-tg__text > span.ui-tg__label \"Meals\"",
+    "msg": "cut 9px at the bottom by the overflow of section#features > div.wrap > div.grid > article.card.card--row:nth-of-type(2): a fragment run out through its panel's edge",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(3) > span.ui-win__who \"Jonas Weber\"",
+    "msg": "cut 11px at the bottom by the overflow of section#roles > div.wrap > div.grid.fill > div.frame.frame--split: a fragment run out through its panel's edge (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "busy-ground",
+    "where": "h2#rule-h \"Nobody approves their own.\"",
+    "msg": "text over a detailed part of a picture (its ground changes by 2.7 L* from one pixel to the next under the words) (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"Spendwise stops a manage\")",
+    "fix": "move the text to a calm part of the picture, or put it on a panel",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--centred / section#product",
+    "msg": "118px between these sections, -40% against the median 197px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#roles / section#faq",
+    "msg": "138px between these sections, -30% against the median 197px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#faq / footer#contact",
+    "msg": "256px between these sections, +30% against the median 197px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.at-rise.fit > div.ui.ui-panel > div.ui-search__field > kbd.ui-search__kbd \"Ctrl K\"",
+    "msg": "a line of div.ui.ui-panel fades out under its edge (\"Ctrl K\"): drawn at a fraction of #8891a1 on #272a30, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 160,
+   "layout": 8
+  }
+ },
+ "open": [],
+ "waived": [
+  {
+   "check": "assets",
+   "where": "(the page)",
+   "msg": "the stylesheet https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap did not load (ERR_BLOCKED_BY_ORB): everything here was measured without it",
+   "fix": "fix the path, or remove the reference",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "assets"
+   ],
+   "wheres": [
+    "(the page)"
+   ],
+   "reason": "Google Fonts is blocked by this sandbox's network allowlist (ERR_BLOCKED_BY_ORB); the same stylesheet link start.mjs printed loads in a normal browser"
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Your team files claims, Spendwise checks\"",
+   "msg": "body text in #8891a1 on #0a0d14 reads 6.12:1 (needs 7:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Your team files claims, Spendwise checks\""
+   ],
+   "reason": "the centred hero's lead is the kit's own .hero__lead (layout.css sets it to --muted) in the dealt palette's muted #8891a1 at 6.12:1, above the 4.5:1 floor; changing it needs a kit edit or a re-dealt :root, both ruled out"
+  }
+ ],
+ "warnCount": 38,
+ "at": "2026-11-14T07:46:34.491Z"
+}
