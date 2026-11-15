@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import type { Permission } from '@spendwise/domain';
+import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import { OrgProvider } from '@/lib/org-context';
@@ -38,7 +39,13 @@ export default function OrgLayout({ children }: { children: ReactNode }) {
   if (!value) return <p className="p-10 text-sm text-slate-500">Loading…</p>;
 
   const signOut = async () => {
-    await api('/auth/logout', { method: 'POST' });
+    try {
+      await api('/auth/logout', { method: 'POST' });
+      toast.success('You are signed out');
+    } catch {
+      // The cookies may survive if the server could not be reached; say so rather than pretend.
+      toast.error("We couldn't reach the server to sign you out", { description: 'Close this browser window to end the session on this device.', duration: 8000 });
+    }
     router.replace('/login');
   };
 
