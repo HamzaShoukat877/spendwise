@@ -2,22 +2,46 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/hooks';
+import { safeNext } from '@/lib/safe-next';
 import type { Me } from '@/lib/types';
 import { Button, ErrorBanner, Field, Input } from './ui';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const router = useRouter();
-  const next = useSearchParams().get('next');
+  const next = safeNext(useSearchParams().get('next'));
   const [form, setForm] = useState({ name: '', email: '', password: '' });
+  // Someone who is already signed in has no reason to see this form: send them on.
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const signedIn = await isSignedIn();
+      if (cancelled) return;
+      if (signedIn) router.replace(next ?? '/app');
+      else setChecking(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [next, router]);
+
   const submit = useAction(async () => {
     await api(`/auth/${mode}`, { method: 'POST', json: mode === 'login' ? { email: form.email, password: form.password } : form });
-    if (next?.startsWith('/')) return router.push(next);
+    if (next) return router.replace(next);
     const me = await api<Me>('/auth/me');
-    router.push(me.memberships[0] ? `/${me.memberships[0].org.slug}` : '/onboarding');
+    router.replace(me.memberships[0] ? `/${me.memberships[0].org.slug}` : '/onboarding');
   });
+
+  if (checking) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-ledger px-4">
+        <p className="text-sm text-paper/80" role="status">Checking your session…</p>
+      </main>
+    );
+  }
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -57,4 +81,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       </form>
     </main>
   );
+}
+
+/** Valid access token, or a refresh token that can still be exchanged for one. */
+async function isSignedIn(): Promise<boolean> {
+  try {
+    const session = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json() as Promise<{ authenticated: boolean }>);
+    if (session.authenticated) return true;
+    const refreshed = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'same-origin' });
+    return refreshed.ok;
+  } catch {
+    return false;
+  }
 }

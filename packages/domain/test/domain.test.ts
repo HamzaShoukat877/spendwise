@@ -141,6 +141,8 @@ describe('money', () => {
 
   it('rejects zero, negatives and junk', () => {
     for (const bad of ['0', '-5', '1.234', 'abc', '']) assert.equal(code(() => toMinorUnits(bad)), 'INVALID_AMOUNT');
+    assert.equal(toMinorUnits('10,000,000.00'), 1_000_000_000);
+    for (const tooBig of ['10000000.01', '999999999.99', '999,999,999']) assert.equal(code(() => toMinorUnits(tooBig)), 'INVALID_AMOUNT');
   });
 });
 

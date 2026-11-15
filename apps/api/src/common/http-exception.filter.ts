@@ -34,6 +34,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (exception instanceof Prisma.PrismaClientKnownRequestError && exception.code === 'P2002') {
       return res.status(HttpStatus.CONFLICT).json({ error: 'ALREADY_EXISTS', message: 'That value is already taken' });
     }
+    if (exception instanceof Prisma.PrismaClientKnownRequestError && exception.code === 'P2025') {
+      return res.status(HttpStatus.NOT_FOUND).json({ error: 'NOT_FOUND', message: 'Not found' });
+    }
 
     this.logger.error(exception instanceof Error ? exception.stack : String(exception));
     return res.status(500).json({ error: 'INTERNAL', message: 'Something went wrong' });

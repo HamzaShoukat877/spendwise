@@ -131,7 +131,7 @@
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" href="/login">Sign in</a>
+      <a class="nav__link" href="/login" data-session-link>Sign in</a>
       <a class="btn btn--primary" href="/register">Create a workspace</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
@@ -350,5 +350,12 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
+<script>
+/* Signed-in visitors get "Open app" instead of "Sign in". /api/auth/session never returns user data. */
+fetch('/api/auth/session',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(s){
+  if(!s||!s.authenticated)return;
+  document.querySelectorAll('[data-session-link]').forEach(function(a){a.href='/app';a.textContent='Open app'});
+}).catch(function(){});
+</script>
 </body>
 </html>
