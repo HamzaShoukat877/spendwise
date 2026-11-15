@@ -30,6 +30,7 @@ test('a member files an expense and a manager approves it', async ({ browser }) 
   const row = manager.getByRole('row', { name: new RegExp(merchant) });
   await row.getByRole('button', { name: 'Approve' }).click();
   await expect(row).toHaveCount(0);
+  await expect(manager.getByText('Expense approved')).toBeVisible(); // success toast
 
   await member.reload();
   await expect(member.getByText('Approved', { exact: true })).toBeVisible();
@@ -38,4 +39,13 @@ test('a member files an expense and a manager approves it', async ({ browser }) 
 test('a member cannot see the approvals page in navigation', async ({ page }) => {
   await signIn(page, 'member@acme.test');
   await expect(page.getByRole('link', { name: 'Approvals' })).toHaveCount(0);
+});
+
+test('a wrong password shows a plain-English toast, not a raw error', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Work email').fill('member@acme.test');
+  await page.getByLabel('Password').fill('not-the-password-1');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Email or password is incorrect')).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
 });

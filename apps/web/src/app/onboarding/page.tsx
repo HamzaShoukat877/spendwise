@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/hooks';
-import { Button, ErrorBanner, Field, Input, Select } from '@/components/ui';
+import { Button, Field, Input, Select } from '@/components/ui';
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
@@ -16,7 +16,7 @@ export default function OnboardingPage() {
   const create = useAction(async () => {
     const org = await api<{ slug: string }>('/orgs', { method: 'POST', json: { name, slug: slug || slugify(name), currency } });
     router.push(`/${org.slug}`);
-  });
+  }, { success: 'Your organisation is ready' });
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -30,7 +30,6 @@ export default function OnboardingPage() {
           <h1 className="text-xl font-semibold">Set up your organisation</h1>
           <p className="mt-1 text-sm text-slate-500">You will be its owner. You can invite your team next.</p>
         </div>
-        <ErrorBanner message={create.error && !create.error.body.fields ? create.error.message : undefined} />
         <Field label="Organisation name" error={create.error?.fieldError('name')}>
           <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Acme Studio" />
         </Field>

@@ -15,11 +15,11 @@ export default function CategoriesPage() {
     await api(`/orgs/${org.slug}/categories`, { method: 'POST', json: { ...form, maxAmount: form.maxAmount.trim() || null } });
     setForm({ name: '', maxAmount: '', requiresReceipt: false });
     list.reload();
-  });
+  }, { success: 'Category added' });
   const archive = useAction(async (id: string) => {
     await api(`/orgs/${org.slug}/categories/${id}`, { method: 'PATCH', json: { archived: true } });
     list.reload();
-  });
+  }, { success: 'Category archived. Existing expenses keep it.' });
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -31,7 +31,7 @@ export default function CategoriesPage() {
       <PageHeader title="Categories" subtitle="Each category sets who can approve and whether a receipt is required." />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Policies" className="lg:col-span-2">
-          <ErrorBanner message={archive.error?.message} />
+          <ErrorBanner message={list.error?.message} />
           {list.data?.length === 0 && <Empty title="No categories yet" />}
           <ul className="divide-y divide-slate-100">
             {list.data?.map((c) => (
@@ -51,7 +51,6 @@ export default function CategoriesPage() {
         {can('category:manage') && (
           <Card title="Add a category">
             <form onSubmit={onSubmit} className="space-y-4">
-              <ErrorBanner message={create.error && !create.error.body.fields ? create.error.message : undefined} />
               <Field label="Name" error={create.error?.fieldError('name')}>
                 <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Travel" />
               </Field>

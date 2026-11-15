@@ -33,7 +33,7 @@ Demo logins after seeding: `owner@acme.test`, `admin@acme.test`, `manager@acme.t
 
 | Layer | Choice |
 | --- | --- |
-| Web | Next.js 15 (App Router), React 19, Tailwind CSS 4 |
+| Web | Next.js 15 (App Router), React 19, Tailwind CSS 4, Sonner toasts |
 | API | NestJS 11 on Express, Zod validation |
 | Data | PostgreSQL 16, Prisma 6 |
 | Auth | argon2id passwords, 15-minute JWT access cookie, rotating refresh token with reuse detection |
@@ -77,7 +77,7 @@ flowchart LR
 | CSRF | `SameSite=Lax` cookies, and the API refuses any write whose `Origin` is not the web app. |
 | Tenancy | Every query is scoped by the caller's membership. Non-members get 404. Role changes cannot promote above the actor's own rank. |
 | Input | Every body and query is validated with zod schemas shared with the web app. Receipt links must be http(s). Amounts are capped at 10,000,000.00. |
-| Output | One error shape and no stack traces. CSV exports neutralise spreadsheet formulas. |
+| Output | One error shape and no stack traces. The web app turns every error code into a plain-English toast (`apps/web/src/lib/errors.ts`). CSV exports neutralise spreadsheet formulas. |
 | Web | CSP, `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and HSTS on HTTPS deployments. Post-login redirects only accept paths on this site. |
 | Config | The API refuses to start in production with insecure cookies, a non-HTTPS origin or the example JWT secret. |
 

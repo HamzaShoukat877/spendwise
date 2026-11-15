@@ -13,7 +13,7 @@ function AcceptInvite() {
   const accept = useAction(async () => {
     const res = await api<{ org: { slug: string } }>('/invitations/accept', { method: 'POST', json: { token } });
     router.replace(`/${res.org.slug}`);
-  });
+  }, { success: 'Welcome to the team', errorToast: false });
 
   useEffect(() => {
     if (token) void accept.run();

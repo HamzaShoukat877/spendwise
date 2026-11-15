@@ -7,7 +7,7 @@ import { api } from '@/lib/api';
 import { useAction } from '@/lib/hooks';
 import { safeNext } from '@/lib/safe-next';
 import type { Me } from '@/lib/types';
-import { Button, ErrorBanner, Field, Input } from './ui';
+import { Button, Field, Input } from './ui';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const router = useRouter();
@@ -33,7 +33,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     if (next) return router.replace(next);
     const me = await api<Me>('/auth/me');
     router.replace(me.memberships[0] ? `/${me.memberships[0].org.slug}` : '/onboarding');
-  });
+  }, { success: mode === 'login' ? 'Welcome back' : 'Your account is ready' });
 
   if (checking) {
     return (
@@ -56,7 +56,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <div>
           <h1 className="text-xl font-semibold">{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
         </div>
-        <ErrorBanner message={submit.error && !submit.error.body.fields ? submit.error.message : undefined} />
         {mode === 'register' && (
           <Field label="Full name" error={submit.error?.fieldError('name')}>
             <Input autoComplete="name" required value={form.name} onChange={set('name')} />

@@ -9,12 +9,6 @@ import { useOrg } from '@/lib/org-context';
 import type { Category, Expense } from '@/lib/types';
 import { Button, Empty, ErrorBanner, Field, Input, Money, Select, StatusBadge } from './ui';
 
-const VIOLATION_TEXT: Record<string, string> = {
-  RECEIPT_REQUIRED: 'This category needs a receipt link before you can submit.',
-  FUTURE_DATE: 'The date is in the future.',
-  TOO_OLD: 'Expenses older than 90 days cannot be submitted.',
-};
-
 export function ExpenseTable({ items, onChange }: { items: Expense[]; onChange: () => void }) {
   const { org } = useOrg();
   if (!items.length) return <Empty title="No expenses here yet" hint="New expenses start as drafts until you submit them." />;
@@ -50,6 +44,12 @@ export function ExpenseTable({ items, onChange }: { items: Expense[]; onChange: 
 }
 
 const LABEL: Record<ExpenseAction, string> = { submit: 'Submit', approve: 'Approve', reject: 'Reject', reimburse: 'Mark reimbursed' };
+const DONE: Record<ExpenseAction, string> = {
+  submit: 'Expense submitted for approval',
+  approve: 'Expense approved',
+  reject: 'Expense rejected. The submitter can see your reason.',
+  reimburse: 'Expense marked as reimbursed',
+};
 
 export function ExpenseActions({ expense, onDone, compact }: { expense: Expense; onDone: () => void; compact?: boolean }) {
   const { org } = useOrg();
@@ -59,10 +59,9 @@ export function ExpenseActions({ expense, onDone, compact }: { expense: Expense;
     await api(`/orgs/${org.slug}/expenses/${expense.id}/${action}`, { method: 'POST', json: action === 'reject' ? { reason } : {} });
     setRejecting(false);
     onDone();
-  });
+  }, { success: (_r, action) => DONE[action] });
 
   if (!expense.actions.length) return null;
-  const violations = act.error?.body.violations?.map((v) => VIOLATION_TEXT[v.code] ?? v.code).join(' ');
 
   return (
     <div className="space-y-2">
@@ -83,7 +82,6 @@ export function ExpenseActions({ expense, onDone, compact }: { expense: Expense;
           <Button variant="danger" disabled={reason.trim().length < 3 || act.pending} onClick={() => void act.run('reject')}>Confirm</Button>
         </div>
       )}
-      <ErrorBanner message={violations || act.error?.message} />
     </div>
   );
 }
@@ -105,7 +103,7 @@ export function ExpenseForm({ initial, onSaved }: { initial?: Expense; onSaved: 
       ? await api<Expense>(`/orgs/${org.slug}/expenses/${initial.id}`, { method: 'PATCH', json })
       : await api<Expense>(`/orgs/${org.slug}/expenses`, { method: 'POST', json });
     onSaved(saved);
-  });
+  }, { success: initial ? 'Changes saved' : 'Expense saved as a draft' });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const selected = categories.data?.find((c) => c.id === form.categoryId);
   const fe = (p: string) => save.error?.fieldError(p);
@@ -121,7 +119,7 @@ export function ExpenseForm({ initial, onSaved }: { initial?: Expense; onSaved: 
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
-      <div className="sm:col-span-2"><ErrorBanner message={save.error && !save.error.body.fields ? save.error.message : undefined} /></div>
+      {categories.error && <div className="sm:col-span-2"><ErrorBanner message={categories.error.message} /></div>}
       <Field label="Merchant" error={fe('merchant')}>
         <Input required value={form.merchant} onChange={set('merchant')} placeholder="e.g. Lufthansa" />
       </Field>

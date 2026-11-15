@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { canAssignRole, ROLES, type Role } from '@spendwise/domain';
 import { api } from '@/lib/api';
@@ -12,6 +13,7 @@ interface Invitation { id: string; email: string; role: Role; expiresAt: string 
 
 export default function MembersPage() {
   const { org, me, can } = useOrg();
+  const router = useRouter();
   const members = useApi<Member[]>(`/orgs/${org.slug}/members`);
   const invites = useApi<Invitation[]>(can('member:invite') ? `/orgs/${org.slug}/invitations` : null);
   const [email, setEmail] = useState('');
@@ -23,15 +25,16 @@ export default function MembersPage() {
     setLink(`${window.location.origin}/invite?token=${res.token}`);
     setEmail('');
     invites.reload();
-  });
+  }, { success: 'Invite link created. Copy it below and send it.' });
   const change = useAction(async (userId: string, next: Role) => {
     await api(`/orgs/${org.slug}/members/${userId}`, { method: 'PATCH', json: { role: next } });
     members.reload();
-  });
+  }, { success: (_r, _id, next) => `Role changed to ${next.toLowerCase()}` });
   const remove = useAction(async (userId: string) => {
     await api(`/orgs/${org.slug}/members/${userId}`, { method: 'DELETE' });
+    if (userId === me.id) return router.replace('/app');
     members.reload();
-  });
+  }, { success: (_r, userId) => (userId === me.id ? `You left ${org.name}` : 'Removed from the team') });
 
   const onInvite = (e: FormEvent) => {
     e.preventDefault();
@@ -44,7 +47,7 @@ export default function MembersPage() {
       <PageHeader title="Members" subtitle={`${members.data?.length ?? '…'} people in ${org.name}`} />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Team" className="lg:col-span-2">
-          <ErrorBanner message={change.error?.message ?? remove.error?.message} />
+          <ErrorBanner message={members.error?.message} />
           <ul className="divide-y divide-slate-100">
             {members.data?.map((m) => {
               const options = ROLES.filter((r) => r === m.role || canAssignRole(org.role, m.role, r));
@@ -75,7 +78,6 @@ export default function MembersPage() {
         {can('member:invite') && (
           <Card title="Invite someone">
             <form onSubmit={onInvite} className="space-y-4">
-              <ErrorBanner message={invite.error && !invite.error.body.fields ? invite.error.message : undefined} />
               <Field label="Email" error={invite.error?.fieldError('email')}>
                 <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
