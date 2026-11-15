@@ -38,10 +38,12 @@ jobs:
         run: npm test -w @spendwise/domain
       - name: Prepare database
         working-directory: apps/api
-        run: npx prisma generate && npx prisma db push --skip-generate
+        run: npx prisma generate && npx prisma migrate deploy
       - name: Lint and typecheck API
         run: npm run lint -w @spendwise/api && npm run typecheck -w @spendwise/api
       - name: API e2e tests
         run: npm test -w @spendwise/api
       - name: Typecheck and build web
         run: npm run typecheck -w @spendwise/web && npm run build -w @spendwise/web
+      - name: Check production dependencies for known vulnerabilities
+        run: npm audit --omit=dev --audit-level=high

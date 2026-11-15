@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY packages/domain/package.json packages/domain/
 COPY apps/api/package.json apps/api/
+# The schema must be present before npm ci: the API's postinstall runs `prisma generate`.
+COPY apps/api/prisma apps/api/prisma
 RUN npm ci --workspace @spendwise/api --workspace @spendwise/domain --include-workspace-root=false
 COPY tsconfig.base.json ./
 COPY packages/domain packages/domain

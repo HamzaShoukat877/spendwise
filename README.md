@@ -66,6 +66,23 @@ flowchart LR
 - **Same-origin cookies.** Next.js proxies `/api/*`, so auth cookies are first-party, `httpOnly` and `SameSite=Lax`. No token is ever readable from JavaScript.
 - **Money as integer minor units.** `"0.1"` becomes `10` and nothing is stored as a float.
 
+## Security
+
+| Area | What is in place |
+| --- | --- |
+| Passwords | argon2id hashing. Unknown emails are checked against a dummy hash, so both cases take the same time and return the same error. |
+| Sessions | 15-minute JWT access cookie plus a rotating refresh cookie scoped to `/api/auth`. Both are `httpOnly`, `SameSite=Lax`, and `Secure` in production. Only a SHA-256 hash of each refresh token is stored. |
+| Token theft | Reusing a rotated refresh token revokes its whole family. JWTs are pinned to HS256 and the `spendwise` issuer. |
+| Brute force | Per-IP limits on login (10/min), registration (5/min) and refresh (30/min), plus a per-account lock after 5 wrong passwords in 15 minutes. |
+| CSRF | `SameSite=Lax` cookies, and the API refuses any write whose `Origin` is not the web app. |
+| Tenancy | Every query is scoped by the caller's membership. Non-members get 404. Role changes cannot promote above the actor's own rank. |
+| Input | Every body and query is validated with zod schemas shared with the web app. Receipt links must be http(s). Amounts are capped at 10,000,000.00. |
+| Output | One error shape and no stack traces. CSV exports neutralise spreadsheet formulas. |
+| Web | CSP, `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and HSTS on HTTPS deployments. Post-login redirects only accept paths on this site. |
+| Config | The API refuses to start in production with insecure cookies, a non-HTTPS origin or the example JWT secret. |
+
+Opening `/api/auth/me` in a browser where you are signed in shows your own profile: the browser sends your session cookie. That is expected; another browser, or anyone without your cookie, gets `401`.
+
 ## Project structure
 
 ```text
@@ -143,11 +160,11 @@ Errors always look like `{ "error": "CODE", "message": "…" }`. Validation erro
 ```bash
 git clone https://github.com/HamzaShoukat877/spendwise.git
 cd spendwise
-npm install                         # first time: also commit the generated package-lock.json
+npm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 docker compose up -d postgres       # Postgres 16 on :5432, plus a spendwise_test database
-npm run db:migrate -- --name init   # creates the schema and the first migration
+npm run db:migrate                  # applies the migrations in apps/api/prisma/migrations
 npm run db:seed                     # demo organisation "acme"
 npm run dev                         # API on :4000, web on http://localhost:3000
 ```
@@ -160,7 +177,7 @@ On Windows PowerShell, use `copy` instead of `cp`, and set environment variables
 
 ```bash
 npm test -w @spendwise/domain       # rules: roles, workflow, policies, money, CSV, schemas
-DATABASE_URL=postgresql://spendwise:spendwise@localhost:5432/spendwise_test npx -w @spendwise/api prisma db push
+DATABASE_URL=postgresql://spendwise:spendwise@localhost:5432/spendwise_test npx -w @spendwise/api prisma migrate deploy
 DATABASE_URL=postgresql://spendwise:spendwise@localhost:5432/spendwise_test npm test -w @spendwise/api
 npx -w @spendwise/web playwright install chromium && npm run test:e2e -w @spendwise/web   # with `npm run dev` running
 ```
@@ -176,12 +193,38 @@ The suites cover:
 - CSV formula escaping.
 - Refresh-token reuse detection.
 - Identical errors for an unknown email and a wrong password.
+- Account lock after repeated wrong passwords, cross-site write rejection, forged tokens and overflowing amounts.
 
 ## Deployment
 
-- **API:** the `apps/api/Dockerfile` image runs `prisma migrate deploy` on start. It runs on any container host (DigitalOcean App Platform, Fly.io, Render) next to a managed Postgres. Set `DATABASE_URL`, `JWT_ACCESS_SECRET`, `WEB_ORIGIN` and `COOKIE_SECURE=true`.
-- **Web:** deploy `apps/web` to Vercel with `API_URL` set to the API's URL.
-- **Everything locally:** `docker compose up --build`.
+Both apps deploy to Vercel from this one repository, as two Vercel projects, with Postgres on [Neon](https://neon.tech) (free tier). The browser only talks to the web app, which proxies `/api/*` to the API, so cookies stay first-party.
+
+**1. Database.** Create a Neon project. Copy the **pooled** connection string (used by the app) and the **direct** one (used for migrations).
+
+**2. API project.** In Vercel, choose **Add New → Project**, import this repo, and set **Root Directory** to `apps/api`. `apps/api/vercel.json` sets the install and build commands; the build runs the migrations. Add these environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `DATABASE_URL` | Neon pooled connection string |
+| `DIRECT_URL` | Neon direct connection string |
+| `JWT_ACCESS_SECRET` | output of `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
+| `WEB_ORIGIN` | the web project's URL, for example `https://spendwise.vercel.app` (set it after step 3, then redeploy) |
+| `TRUST_PROXY` | `1` |
+
+Check `https://<api-project>.vercel.app/api/health` returns `{"status":"ok"}`.
+
+**3. Web project.** Import the same repo again with **Root Directory** `apps/web`, and set `API_URL` to the API project's URL. `API_URL` is read at build time, so redeploy after changing it. Then go back to step 2, set `WEB_ORIGIN` to this project's URL and redeploy the API.
+
+**4. Demo data (optional).** From your machine, run the seed against Neon to create the demo organisation:
+
+```bash
+DATABASE_URL="<neon direct url>" npm run db:seed
+```
+
+The seed deletes and recreates the `acme` demo organisation and the `@acme.test` users only.
+
+**Other hosts.** `apps/api/Dockerfile` runs anywhere that runs containers (Render, Fly.io, Railway); it applies migrations on start. Set the same variables, with `TRUST_PROXY` matching the number of proxies in front of it. `docker compose up --build` runs the whole stack locally.
 
 ## Known limitations and next steps
 
@@ -189,6 +232,8 @@ The suites cover:
 - Receipts are links. Next step: presigned S3/R2 uploads with size and type limits.
 - Billing (Stripe subscriptions with seat limits and idempotent webhooks) is designed but not built.
 - Postgres row-level security as a second line of tenant isolation.
+- Rate limits and the login lock are kept in memory, so each server instance counts on its own. With several instances, move them to Redis.
+- A signed-out access token stays valid until it expires (up to 15 minutes). A token denylist would end it immediately.
 
 ## License
 

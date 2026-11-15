@@ -18,6 +18,8 @@ services:
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     environment:
+      # Plain HTTP on localhost, so not NODE_ENV=production (which requires HTTPS and secure cookies).
+      NODE_ENV: development
       DATABASE_URL: postgresql://spendwise:spendwise@postgres:5432/spendwise?schema=public
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local-only-secret-change-me-0123456789abcdef}
       WEB_ORIGIN: http://localhost:3000

@@ -12,7 +12,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
-    "prisma:seed": "prisma db seed"
+    "prisma:seed": "prisma db seed",
+    "postinstall": "prisma generate",
+    "vercel-build": "npm --prefix ../.. run build -w @spendwise/domain && prisma generate && sh -c 'DATABASE_URL=\"${DIRECT_URL:-$DATABASE_URL}\" prisma migrate deploy' && nest build"
   },
   "prisma": {
     "seed": "ts-node --transpile-only prisma/seed.ts"
