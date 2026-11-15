@@ -6,6 +6,7 @@ import { PrismaModule, PrismaService } from './prisma/prisma.service';
 import { AuditController, AuditService } from './audit/audit.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
+import { LoginLimiter } from './auth/login-limiter';
 import { OrgsController } from './orgs/orgs.controller';
 import { OrgsService } from './orgs/orgs.service';
 import { CategoriesController, CategoriesService } from './categories/categories.controller';
@@ -29,12 +30,21 @@ class HealthController {
 @Module({
   imports: [
     PrismaModule,
-    JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: env().JWT_ACCESS_SECRET }) }),
+    JwtModule.registerAsync({
+      global: true,
+      // Pin the algorithm and issuer so a token signed any other way is rejected.
+      useFactory: () => ({
+        secret: env().JWT_ACCESS_SECRET,
+        signOptions: { algorithm: 'HS256', issuer: 'spendwise' },
+        verifyOptions: { algorithms: ['HS256'], issuer: 'spendwise' },
+      }),
+    }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: env().NODE_ENV === 'test' ? 10_000 : 300 }]),
   ],
   controllers: [HealthController, AuthController, OrgsController, CategoriesController, ExpensesController, ReportsController, AuditController],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    LoginLimiter,
     AuditService,
     AuthService,
     OrgsService,

@@ -1,8 +1,9 @@
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { configureApp } from '../src/main';
+import { configureApp } from '../src/setup';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 /**
@@ -206,6 +207,27 @@ describe('spendwise API (e2e)', () => {
     const a = await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'nobody@e2e.test', password: pw }).expect(401);
     const b = await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'owner@e2e.test', password: 'wrong-pass-1' }).expect(401);
     expect(a.body).toEqual(b.body);
+  });
+
+  it('locks an email after 5 wrong passwords, even when the 6th is right', async () => {
+    await signUp('Lena Locked', 'locked@e2e.test');
+    const login = (password: string) => request(app.getHttpServer()).post('/api/auth/login').send({ email: 'locked@e2e.test', password });
+    for (let i = 0; i < 5; i++) await login('wrong-pass-1').expect(401);
+    const blocked = await login(pw).expect(429);
+    expect(blocked.body.error).toBe('TOO_MANY_ATTEMPTS');
+  });
+
+  it('refuses writes from another site', async () => {
+    const res = await owner.post('/api/orgs').set('Origin', 'https://evil.example').send({ name: 'Evil', slug: 'evil-org' }).expect(403);
+    expect(res.body.error).toBe('BAD_ORIGIN');
+    await owner.post('/api/orgs').set('Sec-Fetch-Site', 'cross-site').send({ name: 'Evil', slug: 'evil-org' }).expect(403);
+    await owner.get('/api/auth/me').set('Origin', 'https://evil.example').expect(200); // reads are not blocked; CORS keeps the response from the other site
+  });
+
+  it('rejects tokens signed with another secret and amounts that would overflow', async () => {
+    const forged = await new JwtService({ secret: 'some-other-secret-that-is-at-least-32-chars' }).signAsync({ sub: 'x', email: 'x@e2e.test' }, { issuer: 'spendwise' });
+    await request(app.getHttpServer()).get('/api/auth/me').set('Authorization', `Bearer ${forged}`).expect(401);
+    await newExpense(member, { categoryId: mealsId, amount: '999999999.99' }).expect(400);
   });
 });
 

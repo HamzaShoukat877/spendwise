@@ -6,6 +6,7 @@ import type { LoginInput, RegisterInput } from '@spendwise/domain';
 import { PrismaService } from '../prisma/prisma.service';
 import { newToken, sha256 } from '../common/crypto';
 import { env } from '../env';
+import { LoginLimiter } from './login-limiter';
 
 export interface IssuedTokens {
   accessToken: string;
@@ -20,6 +21,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly limiter: LoginLimiter,
   ) {}
 
   async register(input: RegisterInput) {
@@ -33,9 +35,14 @@ export class AuthService {
   }
 
   async login(input: LoginInput) {
+    this.limiter.assertAllowed(input.email);
     const user = await this.prisma.user.findUnique({ where: { email: input.email } });
     const valid = await argon2.verify(user?.passwordHash ?? (await this.dummyHash), input.password).catch(() => false);
-    if (!user || !valid) throw new UnauthorizedException({ error: 'BAD_CREDENTIALS', message: 'Email or password is incorrect' });
+    if (!user || !valid) {
+      this.limiter.recordFailure(input.email);
+      throw new UnauthorizedException({ error: 'BAD_CREDENTIALS', message: 'Email or password is incorrect' });
+    }
+    this.limiter.recordSuccess(input.email);
     return { user: { id: user.id, email: user.email, name: user.name }, tokens: await this.issue(user.id, user.email) };
   }
 
@@ -84,6 +91,8 @@ export class AuthService {
 
   private async issue(userId: string, email: string, familyId: string = randomUUID()): Promise<IssuedTokens> {
     const refreshToken = newToken();
+    // Housekeeping: a user's expired refresh tokens are no longer needed, even for reuse detection.
+    await this.prisma.refreshToken.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } });
     await this.prisma.refreshToken.create({
       data: {
         userId,
