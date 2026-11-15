@@ -18,3 +18,10 @@ apps/web/public/shots/
 apps/web/public/.taste-skill/chrome-*/
 apps/web/public/.taste-skill/consistency*/
 apps/web/public/.taste-skill/gate/
+
+# taste-skill working files (kit history and gate output); not part of the site
+.taste-skill/
+apps/web/public/.taste-skill/
+# Vercel CLI link and local scratch archives
+.vercel
+_*.tgz
