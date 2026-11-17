@@ -12,7 +12,7 @@
   },
   "scripts": {
     "build": "npm run build -w @spendwise/domain && npm run build -w @spendwise/api && npm run build -w @spendwise/web",
-    "dev": "npm run build -w @spendwise/domain && concurrently -n api,web -c blue,green \"npm run dev -w @spendwise/api\" \"npm run dev -w @spendwise/web\"",
+    "dev": "npm run build -w @spendwise/domain && concurrently -n api,web -c blue,green \"npm run dev -w @spendwise/api\" \"node scripts/wait-for-api.mjs && npm run dev -w @spendwise/web\"",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

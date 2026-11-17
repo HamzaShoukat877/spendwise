@@ -51,6 +51,18 @@ const nextConfig = {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
   poweredByHeader: false,
+  webpack(config, { dev }) {
+    if (dev && process.platform === 'win32') {
+      // On Windows the dev watcher can end up scanning the drive root and failing on locked
+      // system files (pagefile.sys, hiberfil.sys…), which floods the log with "Watchpack Error
+      // EINVAL". They are never part of the app, so the watcher skips them.
+      config.watchOptions = {
+        ...config.watchOptions,
+        ignored: /[\\/](node_modules|\.git|\.next)[\\/]|^[A-Za-z]:[\\/](DumpStack\.log\.tmp|hiberfil\.sys|pagefile\.sys|swapfile\.sys|System Volume Information|\$Recycle\.Bin)/,
+      };
+    }
+    return config;
+  },
 };
 
 export default nextConfig;
