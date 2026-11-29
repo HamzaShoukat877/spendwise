@@ -26,7 +26,7 @@ jobs:
       DATABASE_URL: postgresql://spendwise:spendwise@localhost:5432/spendwise_test?schema=public
       JWT_ACCESS_SECRET: ci-only-secret-0123456789abcdefghijklmnop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
