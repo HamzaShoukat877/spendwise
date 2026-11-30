@@ -27,7 +27,7 @@
     "@nestjs/throttler": "^6.3.0",
     "@prisma/client": "^6.1.0",
     "@spendwise/domain": "1.0.0",
-    "argon2": "^0.41.1",
+    "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
     "helmet": "^8.0.0",
     "reflect-metadata": "^0.2.2",
