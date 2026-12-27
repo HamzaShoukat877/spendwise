@@ -6,6 +6,7 @@ import { PrismaModule, PrismaService } from './prisma/prisma.service';
 import { AuditController, AuditService } from './audit/audit.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
+import { DemoService } from './demo/demo.service';
 import { LoginLimiter } from './auth/login-limiter';
 import { OrgsController } from './orgs/orgs.controller';
 import { OrgsService } from './orgs/orgs.service';
@@ -45,6 +46,7 @@ class HealthController {
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     LoginLimiter,
+    DemoService,
     AuditService,
     AuthService,
     OrgsService,

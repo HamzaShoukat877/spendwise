@@ -21,13 +21,13 @@ jobs:
           POSTGRES_DB: spendwise_test
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U spendwise" --health-interval 5s --health-retries 10
+          --health-cmd "pg_isready -U spendwise -d spendwise_test" --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://spendwise:spendwise@localhost:5432/spendwise_test?schema=public
       JWT_ACCESS_SECRET: ci-only-secret-0123456789abcdefghijklmnop
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm

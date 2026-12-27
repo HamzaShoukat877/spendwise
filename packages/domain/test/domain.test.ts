@@ -14,6 +14,8 @@ import {
   toCsv,
   toMinorUnits,
   transition,
+  updateCategorySchema,
+  updateExpenseSchema,
   type WorkflowExpense,
 } from '../src/index';
 
@@ -183,6 +185,12 @@ describe('schemas', () => {
   it('reserves slugs that collide with web routes', () => {
     assert.equal(createOrgSchema.safeParse({ name: 'App', slug: 'app' }).success, false);
     assert.equal(createOrgSchema.safeParse({ name: 'Acme', slug: 'acme' }).success, true);
+  });
+
+  it('leaves missing fields alone on update instead of resetting them to defaults', () => {
+    assert.deepEqual(updateExpenseSchema.parse({ merchant: 'PIA' }), { merchant: 'PIA' });
+    assert.deepEqual(updateCategorySchema.parse({ name: 'Travel' }), { name: 'Travel' });
+    assert.equal(createExpenseSchema.shape.description.parse(undefined), '');
   });
 
   it('only accepts http(s) receipt links', () => {

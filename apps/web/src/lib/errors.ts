@@ -109,18 +109,18 @@ const FIELD_LABEL: Record<string, string> = {
   role: 'Role',
 };
 
-/** Rewrites zod's default wording ("String must contain at least 2 character(s)") into plain English. */
+/** Rewrites zod's default wording ("Too small: expected string to have >=2 characters") into plain English. */
 export function humanizeField(path: string, message: string): string {
   const label = FIELD_LABEL[path.split('.').pop() ?? ''] ?? 'This field';
   const lower = label.toLowerCase();
   let m: RegExpMatchArray | null;
-  if ((m = message.match(/at least (\d+) character/))) return `${label} needs at least ${m[1]} characters.`;
-  if ((m = message.match(/at most (\d+) character/))) return `${label} can be at most ${m[1]} characters.`;
-  if (/^required$/i.test(message)) return `${label} is required.`;
+  if ((m = message.match(/>=\s*(\d+) character/))) return `${label} needs at least ${m[1]} characters.`;
+  if ((m = message.match(/<=\s*(\d+) character/))) return `${label} can be at most ${m[1]} characters.`;
+  if (/received undefined$/i.test(message)) return `${label} is required.`;
   if (/^invalid email/i.test(message)) return 'Enter a valid email address, like name@company.com.';
   if (/^invalid uuid/i.test(message)) return `Choose a ${lower}.`;
   if (/^invalid url/i.test(message)) return 'Enter a full link that starts with https://';
-  if (/^invalid enum value/i.test(message)) return `Choose a ${lower} from the list.`;
-  if (/^expected .+, received/i.test(message) || /^invalid( input)?$/i.test(message)) return `${label} isn't in the right format.`;
+  if (/^invalid option/i.test(message)) return `Choose a ${lower} from the list.`;
+  if (/^invalid (input|string)/i.test(message)) return `${label} isn't in the right format.`;
   return message.endsWith('.') ? message : `${message}.`;
 }

@@ -54,6 +54,14 @@ export class AuthController {
     return { user };
   }
 
+  @Post('demo')
+  @Throttle(limit(5))
+  async demo(@Res({ passthrough: true }) res: Response) {
+    const { user, tokens } = await this.auth.demo();
+    setAuthCookies(res, tokens);
+    return { user };
+  }
+
   @Post('refresh')
   @HttpCode(204)
   @Throttle(limit(30))

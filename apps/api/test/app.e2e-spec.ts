@@ -217,6 +217,37 @@ describe('spendwise API (e2e)', () => {
     expect(blocked.body.error).toBe('TOO_MANY_ATTEMPTS');
   });
 
+  it('gives each demo visitor a private workspace', async () => {
+    const a = agent();
+    const b = agent();
+    await a.post('/api/auth/demo').expect(201);
+    await b.post('/api/auth/demo').expect(201);
+    const orgOf = async (x: ReturnType<typeof agent>) => (await x.get('/api/auth/me').expect(200)).body.memberships[0];
+    const mine = await orgOf(a);
+    const theirs = await orgOf(b);
+    expect(mine.role).toBe('OWNER');
+    expect(mine.org.slug).not.toBe(theirs.org.slug);
+    await a.get(`/api/orgs/${theirs.org.slug}`).expect(404);
+
+    const submitted = (await a.get(`/api/orgs/${mine.org.slug}/expenses?status=SUBMITTED`).expect(200)).body;
+    expect(submitted.total).toBe(2);
+    await a.post(`/api/orgs/${mine.org.slug}/expenses/${submitted.items[0].id}/approve`).expect(200);
+  });
+
+  it('removes expired demos and nothing else', async () => {
+    const visitor = agent();
+    const { user } = (await visitor.post('/api/auth/demo').expect(201)).body;
+    const { slug } = (await visitor.get('/api/auth/me').expect(200)).body.memberships[0].org;
+    const old = new Date(Date.now() - 25 * 60 * 60_000);
+    await prisma.user.updateMany({ where: { memberships: { some: { org: { slug } } } }, data: { createdAt: old } });
+    await prisma.user.updateMany({ where: { email: 'owner@e2e.test' }, data: { createdAt: old } });
+
+    await agent().post('/api/auth/demo').expect(201);
+    expect(await prisma.organization.findUnique({ where: { slug } })).toBeNull();
+    expect(await prisma.user.findUnique({ where: { id: user.id } })).toBeNull();
+    await owner.get('/api/orgs/acme').expect(200);
+  });
+
   it('refuses writes from another site', async () => {
     const res = await owner.post('/api/orgs').set('Origin', 'https://evil.example').send({ name: 'Evil', slug: 'evil-org' }).expect(403);
     expect(res.body.error).toBe('BAD_ORIGIN');

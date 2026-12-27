@@ -6,6 +6,7 @@ import type { LoginInput, RegisterInput } from '@spendwise/domain';
 import { PrismaService } from '../prisma/prisma.service';
 import { newToken, sha256 } from '../common/crypto';
 import { env } from '../env';
+import { DemoService } from '../demo/demo.service';
 import { LoginLimiter } from './login-limiter';
 
 export interface IssuedTokens {
@@ -22,6 +23,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly limiter: LoginLimiter,
+    private readonly demos: DemoService,
   ) {}
 
   async register(input: RegisterInput) {
@@ -44,6 +46,12 @@ export class AuthService {
     }
     this.limiter.recordSuccess(input.email);
     return { user: { id: user.id, email: user.email, name: user.name }, tokens: await this.issue(user.id, user.email) };
+  }
+
+  /** Signs the visitor in as the owner of a new sample workspace. */
+  async demo() {
+    const user = await this.demos.create();
+    return { user, tokens: await this.issue(user.id, user.email) };
   }
 
   /**
