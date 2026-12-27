@@ -31,15 +31,20 @@ export const inviteSchema = z.object({ email, role: z.enum(ROLES).exclude(['OWNE
 export const acceptInviteSchema = z.object({ token: z.string().min(20).max(200) });
 export const updateRoleSchema = z.object({ role: z.enum(ROLES) });
 
-export const categorySchema = z.object({
+/**
+ * Update schemas are built from the fields without defaults. Zod 4 fills in defaults even for
+ * optional keys, so `createSchema.partial()` would turn a missing field into a reset on PATCH.
+ */
+const categoryFields = z.object({
   name: z.string().trim().min(2).max(60),
-  maxAmount: z
-    .string()
-    .regex(/^\d{1,9}(\.\d{1,2})?$/)
-    .nullable()
-    .default(null),
-  requiresReceipt: z.boolean().default(false),
+  maxAmount: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/).nullable(),
+  requiresReceipt: z.boolean(),
 });
+export const categorySchema = categoryFields.extend({
+  maxAmount: categoryFields.shape.maxAmount.default(null),
+  requiresReceipt: categoryFields.shape.requiresReceipt.default(false),
+});
+export const updateCategorySchema = categoryFields.partial().extend({ archived: z.boolean().optional() });
 
 /** http(s) only: z.string().url() alone accepts javascript: URLs, which would be an XSS vector in links. */
 const httpUrl = z
@@ -50,15 +55,19 @@ const httpUrl = z
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
-export const createExpenseSchema = z.object({
+const expenseFields = z.object({
   categoryId: z.string().uuid(),
   amount: z.string().regex(/^\d{1,9}(,\d{3})*(\.\d{1,2})?$/, 'Enter an amount like 125.50'),
   spentOn: isoDate,
   merchant: z.string().trim().min(1).max(120),
-  description: z.string().trim().max(500).default(''),
-  receiptUrl: httpUrl.nullable().default(null),
+  description: z.string().trim().max(500),
+  receiptUrl: httpUrl.nullable(),
 });
-export const updateExpenseSchema = createExpenseSchema.partial();
+export const createExpenseSchema = expenseFields.extend({
+  description: expenseFields.shape.description.default(''),
+  receiptUrl: expenseFields.shape.receiptUrl.default(null),
+});
+export const updateExpenseSchema = expenseFields.partial();
 
 export const rejectSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
@@ -81,6 +90,7 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateOrgInput = z.infer<typeof createOrgSchema>;
 export type InviteInput = z.infer<typeof inviteSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
 export type UpdateExpenseInput = z.infer<typeof updateExpenseSchema>;
 export type ListExpensesQuery = z.infer<typeof listExpensesQuery>;

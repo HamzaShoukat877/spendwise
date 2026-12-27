@@ -17,7 +17,9 @@ Built as a production-style monorepo: NestJS API, Next.js app, PostgreSQL via Pr
 - **Reports and export.** A monthly breakdown by category, and a CSV export that's safe to open in Excel (formula injection is neutralised).
 - **Audit log.** Every change is recorded with who, what and when, in the same database transaction as the change itself.
 
-Demo logins after seeding: `owner@acme.test`, `admin@acme.test`, `manager@acme.test` and `member@acme.test`, all with the password `spendwise-demo-2026`.
+**Try it:** open the [live demo](https://spendwise-web-phi.vercel.app/login) and choose **Try the demo**. Each visitor gets a private sample workspace, deleted after 24 hours.
+
+Demo logins after seeding a local database: `owner@acme.test`, `admin@acme.test`, `manager@acme.test` and `member@acme.test`, all with the password `spendwise-demo-2026`.
 
 ## Landing page
 
@@ -73,7 +75,7 @@ flowchart LR
 | Passwords | argon2id hashing. Unknown emails are checked against a dummy hash, so both cases take the same time and return the same error. |
 | Sessions | 15-minute JWT access cookie plus a rotating refresh cookie scoped to `/api/auth`. Both are `httpOnly`, `SameSite=Lax`, and `Secure` in production. Only a SHA-256 hash of each refresh token is stored. |
 | Token theft | Reusing a rotated refresh token revokes its whole family. JWTs are pinned to HS256 and the `spendwise` issuer. |
-| Brute force | Per-IP limits on login (10/min), registration (5/min) and refresh (30/min), plus a per-account lock after 5 wrong passwords in 15 minutes. |
+| Brute force | Per-IP limits on login (10/min), registration (5/min), demo workspaces (5/min) and refresh (30/min), plus a per-account lock after 5 wrong passwords in 15 minutes. |
 | CSRF | `SameSite=Lax` cookies, and the API refuses any write whose `Origin` is not the web app. |
 | Tenancy | Every query is scoped by the caller's membership. Non-members get 404. Role changes cannot promote above the actor's own rank. |
 | Input | Every body and query is validated with zod schemas shared with the web app. Receipt links must be http(s). Amounts are capped at 10,000,000.00. |

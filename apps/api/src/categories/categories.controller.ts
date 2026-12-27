@@ -1,14 +1,10 @@
 import { Body, Controller, Get, Injectable, NotFoundException, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
-import { z } from 'zod';
-import { categorySchema, toMinorUnits, type CategoryInput } from '@spendwise/domain';
+import { categorySchema, toMinorUnits, updateCategorySchema, type CategoryInput, type UpdateCategoryInput } from '@spendwise/domain';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { JwtAuthGuard, OrgGuard, RequirePermission } from '../common/guards';
 import { CurrentOrg, CurrentUser, type AuthUser, type OrgContext } from '../common/request-context';
 import { ZodPipe } from '../common/zod.pipe';
-
-const updateCategorySchema = categorySchema.partial().extend({ archived: z.boolean().optional() });
-type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 
 @Injectable()
 export class CategoriesService {

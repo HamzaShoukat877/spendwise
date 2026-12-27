@@ -23,5 +23,12 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "deepmerge-ts": "^8.0.0",
+    "next": {
+      "postcss": "^8.5.23"
+    }
   }
 }

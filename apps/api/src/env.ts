@@ -17,6 +17,8 @@ const schema = z
       .transform((v) => v.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean))
       .pipe(z.array(z.string().url()).min(1)),
     COOKIE_SECURE: z.enum(['true', 'false']).optional(),
+    /** "Try the demo" on the sign-in page: a private sample workspace per visitor, removed after 24 hours. */
+    DEMO_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
     /**
      * How many proxies sit in front of the API (Vercel, a load balancer). Express then reads the
      * client IP from X-Forwarded-For, so rate limits apply per visitor, not per proxy. 0 = none.

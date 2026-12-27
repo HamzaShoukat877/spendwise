@@ -35,6 +35,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     router.replace(me.memberships[0] ? `/${me.memberships[0].org.slug}` : '/onboarding');
   }, { success: mode === 'login' ? 'Welcome back' : 'Your account is ready' });
 
+  const demo = useAction(async () => {
+    await api('/auth/demo', { method: 'POST' });
+    const me = await api<Me>('/auth/me');
+    router.replace(`/${me.memberships[0]!.org.slug}`);
+  }, { success: 'Your demo workspace is ready' });
+
   if (checking) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-ledger px-4">
@@ -70,6 +76,14 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <Button type="submit" className="w-full" disabled={submit.pending}>
           {submit.pending ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
         </Button>
+        {mode === 'login' && (
+          <div className="space-y-2 border-t border-slate-200 pt-5">
+            <Button type="button" variant="secondary" className="w-full" disabled={demo.pending} onClick={() => void demo.run()}>
+              {demo.pending ? 'Setting up your demo…' : 'Try the demo'}
+            </Button>
+            <p className="text-center text-xs text-slate-500">No sign-up. You get a private sample workspace that is deleted after 24 hours.</p>
+          </div>
+        )}
         <p className="text-center text-sm text-slate-500">
           {mode === 'login' ? (
             <>No account? <Link className="font-medium text-brand-600" href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Create one</Link></>
