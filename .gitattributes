@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Third-party design kit, not our code: keep it out of the language statistics.
+apps/web/public/assets/** linguist-vendored
